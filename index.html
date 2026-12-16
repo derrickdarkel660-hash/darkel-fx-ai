@@ -3,174 +3,228 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d18">
 <title>DARKEL FX AI</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d18;color:#fff;font-family:Arial,sans-serif;padding:18px}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px}
+body{margin:0;background:#080d18;color:#fff;font-family:Arial,sans-serif;padding:17px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
 .logo{font-size:23px;font-weight:bold;color:#51d6ad}
 small,.muted{color:#9aa8bb}
-.card{background:#141e30;border:1px solid #26364c;border-radius:14px;padding:16px;margin-bottom:15px}
-h2{font-size:18px;margin:0 0 15px}
-h3{font-size:15px;margin:0 0 8px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.value{font-size:22px;font-weight:bold;margin-top:9px}
+.card{background:#141e30;border:1px solid #26364c;border-radius:14px;padding:15px;margin-bottom:14px}
+h2{font-size:17px;margin:0 0 14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0}
+.price{font-size:17px;font-weight:bold}
 .green{color:#42d6a0}
-.red{color:#ff6b78}
-button,select,input{border:0;border-radius:9px;padding:13px;font-size:14px}
-button{background:#35bd91;color:#07130f;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.5}
-.actions{display:flex;gap:9px;flex-wrap:wrap}
-.actions button{flex:1}
-.secondary{background:#293a52;color:white}
-.danger{background:#9c3547;color:white}
-select,input{width:100%;background:#0b1423;color:white;border:1px solid #33445a;margin:7px 0}
-nav{display:flex;justify-content:space-around;position:sticky;bottom:0;background:#101a2a;padding:14px 3px;margin:20px -18px -18px}
-nav button{background:transparent;color:#9eacc0;padding:8px}
+.red{color:#ff7585}
+.badge{font-size:10px;color:#42d6a0}
+button{background:#35bd91;color:#07130f;border:0;border-radius:9px;padding:12px;font-weight:bold}
+nav{display:flex;justify-content:space-around;position:sticky;bottom:0;background:#101a2a;padding:13px;margin:15px -17px -17px}
+nav button{background:transparent;color:#9eacc0}
 nav button.active{color:#45d5a7}
 .section{display:none}
 .section.active{display:block}
-.row{display:flex;justify-content:space-between;gap:10px;margin:12px 0}
 .notice{font-size:12px;color:#ffca72;line-height:1.6}
+.article{padding:11px 0;border-bottom:1px solid #29384b}
+.article a{color:#fff;text-decoration:none;font-weight:bold}
+input{background:#0b1423;color:white;border:1px solid #33445a;padding:12px;width:100%;border-radius:8px;margin:8px 0}
 </style>
 </head>
 <body>
-
 <header>
 <div>
 <div class="logo">◈ DARKEL FX AI</div>
 <small>INTELLIGENT TRADING SYSTEM</small>
 </div>
-<span class="green">● DEMO</span>
+<span class="green">● LIVE DATA</span>
 </header>
 
-<div class="stats">
 <div class="card">
-<small>MARKETS</small>
-<div class="value">3</div>
-<small>Asset classes</small>
+<div class="row">
+<b>Market connection</b>
+<span id="connection" class="badge">CONNECTING...</span>
 </div>
-<div class="card">
-<small>RISK PER TRADE</small>
-<div class="value">1%</div>
-<small>Maximum planned risk</small>
-</div>
+<small id="updated">Waiting for market data...</small>
 </div>
 
-<div id="dashboard" class="section active">
+<div id="home" class="section active">
 <div class="card">
-<h2>Market Watch</h2>
-<div class="row"><b>XAUUSD</b><span class="muted">Gold</span></div>
-<div class="row"><b>EURUSD</b><span class="muted">Forex</span></div>
-<div class="row"><b>GBPUSD</b><span class="muted">Forex</span></div>
-<div class="row"><b>BTCUSD</b><span class="muted">Crypto</span></div>
-<p class="notice">Prices are not connected yet. Live market data will be added in a later version.</p>
+<h2>Live Market Watch</h2>
+<div id="markets">Loading prices...</div>
+<button onclick="loadPrices()">REFRESH PRICES</button>
 </div>
 
 <div class="card">
-<h2>AI Signal Centre</h2>
-<p class="muted">Generate a sample signal for testing the interface.</p>
-<select id="pair">
-<option>XAUUSD</option>
-<option>EURUSD</option>
-<option>GBPUSD</option>
-<option>BTCUSD</option>
-</select>
-<button style="width:100%" onclick="generateSignal()">GENERATE DEMO SIGNAL</button>
-<div id="signal" class="card" style="margin-top:15px;display:none">
-<h3 id="direction">WAITING</h3>
-<p id="signalPair"></p>
-<p class="muted">Sample only – not market analysis.</p>
-<div class="actions">
-<button onclick="approve()">APPROVE DEMO</button>
-<button class="danger" onclick="reject()">REJECT</button>
+<h2>Trading Signal Centre</h2>
+<div class="row">
+<b>Signal status</b>
+<span class="red">NO TRADE</span>
 </div>
-<p id="approval" class="notice"></p>
-</div>
+<p class="muted">Live market data is being collected. The validated signal engine is not yet connected.</p>
+<p class="notice">Do not enter a trade based on this screen yet.</p>
 </div>
 
 <div class="card">
-<h2>MT5 Connection</h2>
-<p class="red">● NOT CONNECTED</p>
-<p class="muted">MT5 integration will be developed and tested separately.</p>
+<h2>Account Risk Calculator</h2>
+<label>Account balance (USD)</label>
+<input id="balance" type="number" placeholder="Enter balance">
+<button onclick="calcRisk()">CALCULATE 1% RISK</button>
+<h2 id="riskResult" class="green"></h2>
 </div>
 </div>
 
 <div id="news" class="section">
 <div class="card">
-<h2>Forex News Centre</h2>
-<p>Economic news categories:</p>
-<ul>
-<li>Consumer Price Index (CPI)</li>
-<li>Non-Farm Payrolls (NFP)</li>
-<li>Federal Reserve (FOMC)</li>
-<li>Interest rate decisions</li>
-</ul>
-<p class="notice">Live news feed not connected yet.</p>
+<h2>Live Market News</h2>
+<div id="newsList">Loading headlines...</div>
 </div>
-</div>
-
-<div id="risk" class="section">
 <div class="card">
-<h2>Risk Calculator</h2>
-<label>Account balance (USD)</label>
-<input id="balance" type="number" placeholder="Enter account balance">
-<label>Risk percentage</label>
-<input value="1" disabled>
-<button style="width:100%" onclick="calculate()">CALCULATE RISK</button>
-<div class="value green" id="riskResult">$0.00</div>
-<small>Maximum planned loss at 1% risk.</small>
+<h2>Economic Calendar</h2>
+<div id="calendar">Loading economic events...</div>
 </div>
 </div>
 
 <div id="settings" class="section">
 <div class="card">
-<h2>Trading Settings</h2>
-<div class="row"><span>Markets</span><b>Gold, Forex, Crypto</b></div>
+<h2>DARKEL FX AI Settings</h2>
+<div class="row"><span>Markets</span><b>Gold / Forex / Crypto</b></div>
+<div class="row"><span>Risk per trade</span><b>1%</b></div>
 <div class="row"><span>Execution</span><b>Approval required</b></div>
-<div class="row"><span>Risk</span><b>1%</b></div>
-<div class="row"><span>Mode</span><b>Demo</b></div>
-<button class="secondary" style="width:100%" onclick="alert('DARKEL FX AI V1')">APP VERSION 1.0</button>
+<div class="row"><span>Broker</span><b>Exness MT5</b></div>
+<div class="row"><span>Trading mode</span><b>Demo first</b></div>
+<p class="notice">MT5 is not connected. No orders can be placed by this version.</p>
+</div>
+<div class="card">
+<h2>Data source</h2>
+<p class="muted">Market information supplied by biquote.io. Quotes may differ from your broker's prices.</p>
+<a href="https://biquote.io/docs/" style="color:#51d6ad">API documentation</a>
 </div>
 </div>
 
 <nav>
-<button class="active" onclick="show('dashboard',this)">Home</button>
-<button onclick="show('news',this)">News</button>
-<button onclick="show('risk',this)">Risk</button>
-<button onclick="show('settings',this)">Settings</button>
+<button class="active" onclick="showPage('home',this)">Home</button>
+<button onclick="showPage('news',this)">News</button>
+<button onclick="showPage('settings',this)">Settings</button>
 </nav>
 
 <script>
-function show(id,btn){
+const symbols=['XAUUSD','EURUSD','GBPUSD','BTCUSD','ETHUSD'];
+
+function safe(s){
+return String(s??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;',
+'"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function showPage(id,btn){
 document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
 document.getElementById(id).classList.add('active');
 document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
 btn.classList.add('active');
 }
-function generateSignal(){
-document.getElementById('signal').style.display='block';
-document.getElementById('direction').textContent='NO TRADE';
-document.getElementById('direction').className='red';
-document.getElementById('signalPair').textContent='Selected market: '+document.getElementById('pair').value;
-document.getElementById('approval').textContent='No real signal generated. Live data and analysis are not connected.';
+
+function formatPrice(symbol,n){
+if(!Number.isFinite(Number(n)))return '--';
+return Number(n).toLocaleString('en-US',{
+minimumFractionDigits:symbol.includes('JPY')?3:2,
+maximumFractionDigits:symbol.includes('JPY')?3:5
+});
 }
-function approve(){
-document.getElementById('approval').textContent='Demo approval recorded. No broker order was placed.';
+
+async function loadPrices(){
+const box=document.getElementById('markets');
+const status=document.getElementById('connection');
+status.textContent='UPDATING...';
+try{
+const params=new URLSearchParams();
+symbols.forEach(s=>params.append('symbols',s));
+const response=await fetch('https://biquote.io/api/latest?'+params);
+if(!response.ok)throw new Error('Market server returned '+response.status);
+const data=await response.json();
+let html='';
+let count=0;
+for(const symbol of symbols){
+const q=data[symbol];
+if(!q){
+html+=`<div class="row"><b>${symbol}</b><span class="muted">Unavailable</span></div>`;
+continue;
 }
-function reject(){
-document.getElementById('approval').textContent='Demo signal rejected. No broker order was placed.';
+count++;
+const fresh=!q.stale&&q.marketState==='open';
+const change=Number(q.dayDiffPercent);
+html+=`
+<div class="row">
+<div>
+<b>${symbol}</b><br>
+<small>${fresh?'● Live quote':q.marketState==='closed'?'Market closed':'Check quote freshness'}</small>
+</div>
+<div style="text-align:right">
+<div class="price">${formatPrice(symbol,q.mid)}</div>
+<small class="${change>=0?'green':'red'}">${Number.isFinite(change)?change.toFixed(2)+'%':'--'}</small>
+</div>
+</div>`;
 }
-function calculate(){
-let b=Number(document.getElementById('balance').value);
+box.innerHTML=html;
+status.textContent=count?'CONNECTED':'NO QUOTES';
+status.className=count?'badge':'red';
+document.getElementById('updated').textContent=
+'Retrieved '+new Date().toLocaleTimeString();
+}catch(error){
+box.textContent='Unable to retrieve prices. Check internet and try again.';
+status.textContent='CONNECTION ERROR';
+status.className='red';
+document.getElementById('updated').textContent=error.message;
+}
+}
+
+async function loadNews(){
+const box=document.getElementById('newsList');
+try{
+const r=await fetch('https://biquote.io/api/news/market?language=en&country=US&maxResults=8');
+if(!r.ok)throw new Error('News unavailable');
+const items=await r.json();
+box.innerHTML=items.length?items.map(a=>`
+<div class="article">
+<a href="${safe(a.url)}" target="_blank" rel="noopener">${safe(a.title)}</a>
+<br><small>${safe(a.publisher)} · ${safe(a.publishedDate)}</small>
+</div>`).join(''):'No headlines available.';
+}catch(e){box.textContent='Could not load news. Try again later.';}
+}
+
+async function loadCalendar(){
+const box=document.getElementById('calendar');
+try{
+const r=await fetch('https://biquote.io/api/calendar/upcoming?importance=high&limit=12');
+if(!r.ok)throw new Error('Calendar unavailable');
+const events=await r.json();
+box.innerHTML=events.length?events.map(e=>`
+<div class="article">
+<b>${safe(e.name)}</b>
+<div class="muted">${safe(e.countryCode)} · ${safe(e.currency)}</div>
+<small>${safe(e.time)} · ${safe(e.importance)} impact</small>
+</div>`).join(''):'No upcoming high-impact events returned.';
+}catch(e){box.textContent='Calendar unavailable. Try again later.';}
+}
+
+function calcRisk(){
+const b=Number(document.getElementById('balance').value);
 if(!Number.isFinite(b)||b<=0){
 alert('Enter a valid account balance');
 return;
 }
-document.getElementById('riskResult').textContent='$'+(b*0.01).toFixed(2);
+document.getElementById('riskResult').textContent=
+'Maximum planned risk: $'+(b*.01).toFixed(2);
 }
+
+loadPrices();
+loadNews();
+loadCalendar();
+setInterval(loadPrices,20000);
+setInterval(loadNews,300000);
+setInterval(loadCalendar,300000);
 </script>
 </body>
 </html>
+
